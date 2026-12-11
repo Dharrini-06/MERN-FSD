@@ -6,19 +6,22 @@ const router = express.Router();
 
 router.post("/users", async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password, age } = req.body;
 
-    if (!name || !email || !password) {
+    if (!name || !email || !password || age === undefined || age === null) {
       return res.status(400).json({
-        message: "name, email, and password are required"
+        message: "name, email, password, and age are required"
       });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
-    const user = await User.create({
+
+console.log("Age received by route:", req.body.age);
+const user = await User.create({
       name,
       email,
-      password: hashedPassword
+      password: hashedPassword,
+      age: Number(age)
     });
 
     return res.status(201).json({
@@ -26,7 +29,8 @@ router.post("/users", async (req, res) => {
       user: {
         id: user._id,
         name: user.name,
-        email: user.email
+        email: user.email,
+        age: user.age
       }
     });
   } catch (error) {

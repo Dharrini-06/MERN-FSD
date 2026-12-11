@@ -1,0 +1,107 @@
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const User = require("../1-mern-usermanagementexcercise/model/userSchema");
+
+// Simple helper to check plain-text password rules before hashing
+const validatePassword = (password) => {
+  const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/;
+  if (!password || !regex.test(password)) {
+    const err = new Error("Validation failed");
+    err.statusCode = 400;
+    err.errors = [
+      "Password must be 8+ chars with 1 uppercase, 1 lowercase, and 1 special character",
+    ];
+    throw err;
+  }
+};
+
+// 1. Create User
+const createUser = async (data) => {
+  validatePassword(data.password);
+
+  const hashedPassword = await bcrypt.hash(data.password, 10);
+  const user = await User.create({ ...data, password: hashedPassword });
+
+  const userObj = user.toObject();
+  delete userObj.password;
+  return userObj;
+};
+
+// 2. Get All Users
+const getAllUsers = async () => {
+  return await User.find();
+};
+
+// 3. Get Single User
+const getUserById = async (id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    const err = new Error("Invalid user ID");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const user = await User.findById(id);
+  if (!user) {
+    const err = new Error("User not found");
+    err.statusCode = 404;
+    throw err;
+  }
+  return user;
+};
+
+// 4. Update User (PATCH)
+const updateUser = async (id, data) => {
+  if (!mongoose.isValidObjectId(id)) {
+    const err = new Error("Invalid user ID");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (!data || Object.keys(data).length === 0) {
+    const err = new Error("Request body cannot be empty");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  if (data.password !== undefined) {
+    validatePassword(data.password);
+    data.password = await bcrypt.hash(data.password, 10);
+  }
+
+  const updated = await User.findByIdAndUpdate(id, data, {
+    new: true,
+    runValidators: true,
+  });
+
+  if (!updated) {
+    const err = new Error("User not found");
+    err.statusCode = 404;
+    throw err;
+  }
+  return updated;
+};
+
+// 5. Delete User
+const deleteUser = async (id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    const err = new Error("Invalid user ID");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const deleted = await User.findByIdAndDelete(id);
+  if (!deleted) {
+    const err = new Error("User not found");
+    err.statusCode = 404;
+    throw err;
+  }
+  return deleted;
+};
+
+module.exports = {
+  createUser,
+  getAllUsers,
+  getUserById,
+  updateUser,
+  deleteUser,
+};

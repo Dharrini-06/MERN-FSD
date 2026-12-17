@@ -1,25 +1,29 @@
+
 const errorMiddleware = (err, req, res, next) => {
-  // Mongoose validation error
+  // Mongoose validation errors
   if (err.name === "ValidationError") {
     return res.status(400).json({
       success: false,
       message: "Validation failed",
-      errors: Object.values(err.errors).map((e) => e.message),
+      errors: Object.values(err.errors).map((error) => error.message),
     });
   }
 
-  // Duplicate email error
+  if (err.name === "CastError") {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid user ID",
+    });
+  }
   if (err.code === 11000) {
     return res.status(409).json({
       success: false,
       message: "Email already exists",
     });
   }
-
-  // Custom errors (400 / 404) or fallback 500
-  res.status(err.statusCode || 500).json({
+  return res.status(err.statusCode || 500).json({
     success: false,
-    message: err.message || "Server Error",
+    message: err.message || "Internal Server Error",
     ...(err.errors && { errors: err.errors }),
   });
 };

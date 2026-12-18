@@ -3,7 +3,7 @@ import axiosClient from "./axiosClient";
 export const authApi = {
   register: (payload) => axiosClient.post("/auth/register", payload, { skipAuthRedirect: true }),
   login: (payload) => axiosClient.post("/auth/login", payload, { skipAuthRedirect: true }),
-  me: () => axiosClient.get("/auth/me", { skipAuthRedirect: true }),
+  me: (skipAuthRedirect = true) => axiosClient.get("/auth/me", { skipAuthRedirect }),
   logout: () => axiosClient.post("/auth/logout", {}, { skipAuthRedirect: true })
 };
 

@@ -13,7 +13,7 @@ export function AuthProvider({ children }) {
 
   const restoreSession = useCallback(async () => {
     try {
-      const response = await authApi.me();
+      const response = await authApi.me(true);
       setUser(getUserFromResponse(response));
       setStatus("authenticated");
     } catch (error) {
@@ -63,7 +63,7 @@ export function AuthProvider({ children }) {
   }, [navigate]);
 
   const reloadProfile = useCallback(async () => {
-    const response = await authApi.me();
+    const response = await authApi.me(false);
     const nextUser = getUserFromResponse(response);
     setUser(nextUser);
     setStatus("authenticated");

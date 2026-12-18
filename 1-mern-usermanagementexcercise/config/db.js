@@ -1,14 +1,6 @@
 const mongoose = require("mongoose");
-
-const connectDB = async () => {
-  const mongoURI = process.env.MONGO_URI;
-
-  if (!mongoURI) {
-    throw new Error("MONGO_URI is not defined in the environment variables");
-  }
-
-  await mongoose.connect(mongoURI);
-  console.log("MongoDB connected successfully");
+module.exports = async function connectDB() {
+  if (!process.env.MONGO_URI) throw new Error("MONGO_URI is missing in .env");
+  await mongoose.connect(process.env.MONGO_URI);
+  console.log("MongoDB Connected Successfully");
 };
-
-module.exports = connectDB;

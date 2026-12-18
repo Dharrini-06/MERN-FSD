@@ -1,36 +1,13 @@
+require("dotenv").config();
 const express = require("express");
-const dotenv = require("dotenv");
-const cors = require("cors");
-const path = require("path");
-
-dotenv.config({ path: path.join(__dirname, ".env") });
-
 const connectDB = require("./config/db");
+const userRoute = require("./routes/userRoute");
+const { notFound, errorHandler } = require("./middleware/errorMiddleware");
 const app = express();
-app.use(cors());
 app.use(express.json());
-app.get("/health", (req, res) => {
-  res.status(200).json({
-    success: true,
-    message: "Server is running successfully"
-  });
-});
+app.get("/health", (req, res) => res.status(200).json({ status: "OK", message: "Server is running" }));
+app.use("/api/users", userRoute);
+app.use(notFound);
+app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
-
-const startServer = async () => {
-  try {
-    await connectDB();
-
-    app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error(
-      "Failed to start server:",
-      error.message
-    );
-
-    process.exit(1);
-  }
-};
-startServer();
+connectDB().then(() => app.listen(PORT, () => console.log(`Server is running on port ${PORT}`))).catch(err => { console.error("Failed to start server:", err.message); process.exit(1); });

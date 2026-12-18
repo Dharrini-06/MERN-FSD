@@ -6,44 +6,64 @@ const userSchema = new mongoose.Schema(
     {
         name: {
             type: String,
-            required: true,
+            required: [true, "Name is required"],
             trim: true
         },
+
         email: {
             type: String,
-            required: true,
+            required: [true, "Email is required"],
             unique: true,
             lowercase: true,
-            trim: true
+            trim: true,
+            match: [
+                /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                "Please enter a valid email"
+            ]
         },
+
         password: {
             type: String,
-            required: true,
-            minlength: 6,
+            required: [true, "Password is required"],
+            minlength: [8, "Password must be at least 8 characters"],
+            match: [
+                /^(?=.*[a-z])(?=.*[A-Z])(?=.*[^A-Za-z0-9]).{8,}$/,
+                "Password must contain uppercase, lowercase and special character"
+            ],
             select: false
         },
+
         age: {
             type: Number,
-            required: true,
-            min: 18
+            required: [true, "Age is required"],
+            min: [18, "Age must be 18 or above"]
         },
+
         role: {
             type: String,
             enum: ["USER", "ADMIN"],
             default: "USER"
         }
     },
-    { timestamps: true }
+    {
+        timestamps: true
+    }
 );
 
-userSchema.pre("save", async function () {
-    if (!this.isModified("password")) return;
 
-    this.password = await bcrypt.hash(this.password, 10);
+userSchema.pre("save", async function () {
+    if (!this.isModified("password")) {
+        return;
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password, salt);
 });
 
+
 userSchema.methods.comparePassword = async function (enteredPassword) {
-    return bcrypt.compare(enteredPassword, this.password);
+    return await bcrypt.compare(enteredPassword, this.password);
 };
+
 
 module.exports = mongoose.model("User", userSchema);
